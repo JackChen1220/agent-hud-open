@@ -29,6 +29,12 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: Data("{}".utf8)), Settings())
     }
 
+    func testOldSettingsGainDefaultPanelShortcut() throws {
+        let settings = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        XCTAssertEqual(settings.panelShortcut, PanelShortcut())
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings)).panelShortcut.label, "⇧⌘H")
+    }
+
     func testUnknownPreferencesAreIgnoredAndNeverEncoded() throws {
         // Deliberately wrong types prove unknown values are not decoded or validated.
         let settings = try JSONDecoder().decode(Settings.self, from: Data(#"{"notifyOnCompletion":"obsolete","mutedAlertVendors":42,"agentThresholds":false,"balanceWarningThresholds":false,"macNotificationsEnabled":[]}"#.utf8))

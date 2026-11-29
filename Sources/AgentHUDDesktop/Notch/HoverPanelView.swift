@@ -87,13 +87,8 @@ struct HoverPanelView: View {
     var onDecideAlert: (PermissionDecision) -> Void = { _ in }
     var waitingRequests: [PermissionRequest] = []
 
-    var repositories: RepositoryStore? = nil
-    var navigation: HubNavigation? = nil
     var isPinned = false
     var onTogglePin: () -> Void = {}
-    var observesRepositories = true
-    var maximumPanelHeight: CGFloat = 700
-    var onOpenRepositories: () -> Void = {}
     @Environment(\.colorScheme) private var colorScheme
     private var theme: Theme { Theme.forScheme(colorScheme) }
 
@@ -109,27 +104,23 @@ struct HoverPanelView: View {
                                       waitingRequests: waitingRequests).id(alert.id)
                     .padding(.bottom, 4)
             }
-            if navigation?.tab == .branches, let repositories {
-                BranchPanelView(store: repositories, onManage: onOpenRepositories, observesChanges: observesRepositories, listHeight: max(80, min(285, maximumPanelHeight - 235)))
-            } else {
-                if store.settings.settings.showIslandQuota, !store.rows.isEmpty {
-                    quotaBlock
-                }
-                if store.settings.settings.showIslandQuota {
-                    ForEach(store.enabledBilling) { billing in
-                        APIBillingCard(billing: billing, store: store, theme: theme, compact: true)
-                            .padding(.top, 8)
-                            .topDivider(theme.divider)
-                    }
-                }
-                if store.settings.settings.showIslandTokens, store.isLoading || store.isIndexing || !store.consumers.isEmpty {
-                    TokenConsumptionChart(store: store, theme: theme, context: .island)
+            if store.settings.settings.showIslandQuota, !store.rows.isEmpty {
+                quotaBlock
+            }
+            if store.settings.settings.showIslandQuota {
+                ForEach(store.enabledBilling) { billing in
+                    APIBillingCard(billing: billing, store: store, theme: theme, compact: true)
                         .padding(.top, 8)
                         .topDivider(theme.divider)
                 }
-                if store.settings.settings.showIslandSessions {
-                    sessionLine
-                }
+            }
+            if store.settings.settings.showIslandTokens, store.isLoading || store.isIndexing || !store.consumers.isEmpty {
+                TokenConsumptionChart(store: store, theme: theme, context: .island)
+                    .padding(.top, 8)
+                    .topDivider(theme.divider)
+            }
+            if store.settings.settings.showIslandSessions {
+                sessionLine
             }
             footer
         }
@@ -247,45 +238,20 @@ struct HoverPanelView: View {
             .accessibilityValue(isPinned ? L10n.text("已固定", "Pinned") : L10n.text("未固定", "Unpinned"))
             .accessibilityIdentifier("hub-pin")
             Spacer()
-            if let navigation {
-                HStack(spacing: 4) {
-                    ForEach(HubTab.allCases, id: \.self) { tab in
-                        Button { navigation.tab = tab } label: {
-                            HStack(spacing: 8) {
-                                Image(systemName: tab.symbol)
-                                    .renderingMode(.template)
-                                    .symbolRenderingMode(.monochrome)
-                                    .foregroundColor(navigation.tab == tab ? theme.text : theme.secondary)
-                                Text(tab.title)
-                            }
-                                .font(.ui(12, .medium))
-                                .padding(.horizontal, 16)
-                                .frame(minWidth: 104, minHeight: 40)
-                                .foregroundStyle(navigation.tab == tab ? theme.text : theme.secondary)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(navigation.tab == tab ? theme.text.opacity(0.12) : .clear))
-                                // Plain buttons must include the icon gaps and transparent padding in hit testing.
-                                .contentShape(Rectangle())
-                        }.accessibilityAddTraits(navigation.tab == tab ? .isSelected : [])
-                        .accessibilityIdentifier(tab == .agents ? "hub-tab-agents" : "hub-tab-branches")
-                    }
-                }
-            }
-            Spacer()
             Button {
-                if navigation?.tab == .branches { onOpenRepositories(); return }
                 store.focusedSessionID = nil
                 store.statsTab = .tokens
                 onOpenStats()
             } label: {
-                Image(systemName: navigation?.tab == .branches ? "arrow.up.right.square" : "chart.bar.xaxis")
+                Image(systemName: "chart.bar.xaxis")
                     .renderingMode(.template)
-                                    .symbolRenderingMode(.monochrome)
+                    .symbolRenderingMode(.monochrome)
                     .foregroundColor(theme.secondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }
-            .help(navigation?.tab == .branches ? L10n.text("管理分支", "Manage branches") : L10n.text("用量统计", "Usage statistics"))
-            .accessibilityLabel(navigation?.tab == .branches ? L10n.text("管理分支", "Manage branches") : L10n.text("用量统计", "Usage statistics"))
+            .help(L10n.text("用量统计", "Usage statistics"))
+            .accessibilityLabel(L10n.text("用量统计", "Usage statistics"))
         }
         .buttonStyle(.plain)
         .font(.ui(14))

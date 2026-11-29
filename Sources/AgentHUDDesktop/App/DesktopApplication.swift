@@ -13,8 +13,6 @@ public final class DesktopApplication {
     /// The requests already on the island, so a change to the waiting list says which ones arrived and which left.
     private var shownRequests: [String] = []
     private var notch: IslandController?
-    private lazy var repositories = RepositoryStore(storageURL: options.demo ? nil : AppSupport.directory.appendingPathComponent("repositories-v1.json"))
-    private lazy var repositoryWindow = RepositoryWindowController(store: repositories)
     private var statusItem: StatusItemController?
     private lazy var settingsWindow = SettingsWindowController(
         settings: settings, store: store, additionalPages: additionalSettingsPages
@@ -47,9 +45,6 @@ public final class DesktopApplication {
         notch.onOpenStats = { [weak self] in self?.showStats() }
         notch.onOpenSettings = { [weak self] in self?.showSettings() }
         self.notch = notch
-        notch.repositories = repositories
-        notch.onOpenRepositories = { [weak self] in self?.repositoryWindow.show() }
-        Task { await repositories.load() }
         let statusItem = StatusItemController(store: store, settings: settings)
         statusItem.actions = MenuActions(
             toggleGlow: { [weak self] in self?.toggleGlow() },
@@ -122,7 +117,6 @@ public final class DesktopApplication {
         // Quitting must never leave a client waiting on an answer that is no longer coming.
         PermissionRequests.shared.stop()
         store.stop()
-        repositories.stop()
         notch?.stop()
         HotKeyCenter.shared.unregister(id: 1)
         HotKeyCenter.shared.unregister(id: 2)

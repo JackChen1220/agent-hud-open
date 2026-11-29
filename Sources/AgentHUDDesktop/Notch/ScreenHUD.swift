@@ -43,9 +43,6 @@ final class ScreenHUD {
     private(set) var keyboardHeld = false
     private var suppressHoverUntilExit = false
     var isOpen: Bool { machine.isOpen }
-    var repositories: RepositoryStore?
-    var navigation: HubNavigation?
-    var onOpenRepositories: (() -> Void)?
     private var modifierWatch: Timer?
 
     var onOpenStats: (() -> Void)?
@@ -399,12 +396,8 @@ final class ScreenHUD {
             showsAlertDetails: showsAlertDetails,
             animatesGeometry: animated
         )
-        root.maximumPanelHeight = geometry.screenFrame.height - 80
-        root.repositories = repositories
-        root.navigation = navigation
         root.isPinned = isPinned
         root.onTogglePin = { [weak self] in self?.togglePin() }
-        root.onOpenRepositories = { [weak self] in self?.handOff { self?.onOpenRepositories?() } }
         root.logoQueue = logoQueue
         // The mode decides the silhouette, not whether there are marks to draw.
         root.hidesSilhouette = geometry.mode == .logos

@@ -23,10 +23,6 @@ final class IslandController {
     private var systemIsLight = SystemAppearance.isLight
     private var observers: [Any] = []
     private var pointerMonitors: [Any] = []
-    let navigation = HubNavigation()
-    var repositories: RepositoryStore? { didSet { huds.values.forEach { $0.repositories = repositories }; apply(animated: false) } }
-    var onOpenRepositories: (() -> Void)? { didSet { huds.values.forEach { $0.onOpenRepositories = onOpenRepositories } } }
-
     var onOpenStats: (() -> Void)? { didSet { huds.values.forEach { $0.onOpenStats = onOpenStats } } }
     var onOpenSettings: (() -> Void)? { didSet { huds.values.forEach { $0.onOpenSettings = onOpenSettings } } }
 
@@ -34,11 +30,6 @@ final class IslandController {
         self.store = store
         self.settings = settings
         rebuild()
-        navigation.onChange = { [weak self] in
-            // Tab content, mask and native window change in the same turn, without waiting for usage polling.
-            self?.huds.values.forEach { $0.island.invalidateMeasurement() }
-            self?.apply(animated: false)
-        }
 
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -106,9 +97,6 @@ final class IslandController {
             let hud = ScreenHUD(key: key, screen: screens.indices.contains(index) ? screens[index] : nil,
                                 store: store, settings: settings)
             hud.systemIsLight = systemIsLight
-            hud.repositories = repositories
-            hud.navigation = navigation
-            hud.onOpenRepositories = { [weak self] in self?.onOpenRepositories?() }
             hud.onOpenStats = { [weak self] in self?.onOpenStats?() }
             hud.onOpenSettings = { [weak self] in self?.onOpenSettings?() }
             huds[key] = hud
