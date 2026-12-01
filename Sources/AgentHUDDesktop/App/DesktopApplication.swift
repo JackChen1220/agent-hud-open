@@ -59,7 +59,8 @@ public final class DesktopApplication {
     }
 
     public func start() {
-        let sources = options.demo ? DemoData.sources : SourceDetector.resolve(SourceDetector.detect(), report: store.report)
+        store.detectedSources = options.demo ? DemoData.sources : SourceDetector.detect()
+        let sources = SourceDetector.resolve(store.detectedSources, report: store.report)
         settings.update { $0.applyLiveStatusDefaults(sources: sources) }
         applyAppearance()
         let notch = IslandController(store: store, settings: settings, additionalHUDControls: additionalHUDControls)
@@ -134,7 +135,10 @@ public final class DesktopApplication {
             _ = self?.store.report
         }, onChange: { [weak self] in
             self?.installObserversForNewClients()
-            if let self { self.codexDesktopApprovals.updateSessions(self.store.report?.sessions ?? []) }
+            if let self {
+                self.codexDesktopApprovals.updateSessions(self.store.report?.sessions ?? [])
+                self.store.detectedSources = self.options.demo ? DemoData.sources : SourceDetector.detect()
+            }
         })
         trackChanges({ [weak self] in
             _ = self?.store.report

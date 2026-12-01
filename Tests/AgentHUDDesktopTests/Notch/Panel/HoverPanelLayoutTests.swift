@@ -32,6 +32,7 @@ final class HoverPanelLayoutTests: XCTestCase {
         PermissionRequests.shared.updateNativeRequests([request], source: .deepseek) { _, _ in }
         defer { PermissionRequests.shared.stopNativeRequests(source: .deepseek) }
         let store = UsageStore(provider: DemoUsageProvider(), settings: settings, accessAllowed: { false })
+        store.detectedSources = [.init(id: "workbuddy", name: "WorkBuddy", detail: "", state: .installed)]
         store.replace(report: UsageReport(generatedAt: now, snapshots: [], sessions: [session], consumers: [agent]))
         // This HUD represents the other display: the waiting request is owned by another screen's event panel.
         let hud = ScreenHUD(key: ScreenIdentity.key(for: screen), screen: screen, store: store, settings: settings,

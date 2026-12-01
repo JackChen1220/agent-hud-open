@@ -140,6 +140,10 @@ final class AgentSettingsInteractionTests: XCTestCase {
 
         await settle(until: { switches().count == 4 && providerButtons().count >= 2 })
         XCTAssertEqual(scrollViews().count, 2, "The provider list and details scroll independently")
+        let providerScroll = try XCTUnwrap(scrollViews().min { $0.frame.width < $1.frame.width })
+        XCTAssertGreaterThanOrEqual(providerScroll.frame.width, 200, "Client names have room to stay on one line")
+        XCTAssertEqual(providerScroll.scrollerStyle, .overlay, "The provider list keeps a slim floating scroller")
+        XCTAssertEqual(providerScroll.verticalScroller?.controlSize, .small)
         XCTAssertEqual(switches().count, 4, "Claude's three windows and Live status are editable immediately\n\(hierarchy())")
 
         let agentsBefore = settings.agents

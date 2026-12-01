@@ -83,6 +83,7 @@ final class IslandController {
     /// leaves the HUDs alone; the panel's countdowns observe the clock themselves.
     private struct Inputs: Equatable {
         let rows: [AgentRow]
+        let sources: [SourceStatus]
         let sessions: [LiveSession]
         let isPaused: Bool
         let glowHidden: Bool
@@ -92,7 +93,7 @@ final class IslandController {
     }
 
     private var inputs: Inputs {
-        Inputs(rows: store.rows, sessions: store.sessions, isPaused: store.isPaused, glowHidden: store.glowHidden,
+        Inputs(rows: store.rows, sources: store.detectedSources, sessions: store.sessions, isPaused: store.isPaused, glowHidden: store.glowHidden,
                appearance: store.glowAppearance(light: systemIsLight), settings: settings.settings, agents: settings.agents)
     }
 

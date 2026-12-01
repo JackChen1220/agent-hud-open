@@ -207,6 +207,7 @@ final class ScreenHUD {
     /// need not change the coordinator's quota rows or glow appearance.
     private struct PanelInputs: Equatable {
         let report: UsageReport?
+        let sources: [SourceStatus]
         let settings: AgentHUDCore.Settings
         let agents: [AgentDescriptor]
         let hookTurns: [String: SessionPhase.HookTurn]
@@ -252,7 +253,7 @@ final class ScreenHUD {
     }
 
     private var panelInputs: PanelInputs {
-        PanelInputs(report: store.report, settings: settings.settings, agents: settings.agents,
+        PanelInputs(report: store.report, sources: store.detectedSources, settings: settings.settings, agents: settings.agents,
                       hookTurns: store.hookTurns, now: store.now, dataDate: store.dataDate,
                       error: store.lastError, loading: store.isLoading, range: store.statsRange,
                       bucketSize: store.tokenBucketSize, dimensions: store.tokenDimensions,

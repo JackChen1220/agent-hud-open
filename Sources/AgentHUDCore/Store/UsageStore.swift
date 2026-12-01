@@ -13,6 +13,8 @@ public final class UsageChangeObservation {
 @MainActor
 @Observable
 public final class UsageStore {
+    /// Local client inventory supplied by the host; detection never runs inside a rendered view.
+    public var detectedSources: [SourceStatus] = []
     public internal(set) var report: UsageReport? { didSet { reportGeneration += 1 } }
     public internal(set) var lastError: String?
     public internal(set) var pausedUntil: Date?

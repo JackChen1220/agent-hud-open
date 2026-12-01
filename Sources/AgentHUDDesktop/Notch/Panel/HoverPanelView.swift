@@ -121,6 +121,9 @@ struct HoverPanelView: View {
                             .topDivider(theme.divider)
                     }
                 }
+                if store.settings.settings.showIslandSessions {
+                    HubClientStatusView(store: store, focusVendor: focusVendor, onOpenSettings: onOpenSettings)
+                }
                 if store.settings.settings.showIslandTokens, store.isLoading || store.isIndexing || !consumers.isEmpty {
                     TokenConsumptionChart(store: store, theme: theme, context: .island, modelFilter: tokenFilter,
                                           compact: true, onOpenStats: onOpenStats)

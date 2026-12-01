@@ -35,6 +35,8 @@ struct SourcesPane: View {
                         }
                     }
                     .padding(6)
+                    .padding(.trailing, 6)
+                    .background(OverlayScrollStyle())
                 }
                 .background(theme.card, in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(theme.cardBorder.opacity(0.55), lineWidth: 1))
@@ -43,7 +45,7 @@ struct SourcesPane: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 6)
             }
-            .frame(width: 152)
+            .frame(width: 208)
             .padding(.bottom, 20)
             if let selected {
                 VStack(alignment: .trailing, spacing: 12) {
@@ -112,7 +114,8 @@ private struct AgentProviderRow: View {
                         .opacity(undetected ? 0.55 : 1)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(VendorCatalog.name(group.id)).font(.ui(12, selected ? .semibold : .regular))
-                            .lineLimit(2)
+                            .lineLimit(1)
+                            .help(VendorCatalog.name(group.id))
                         if !group.agents.isEmpty {
                             Text(L10n.text("显示 \(group.displayedCount(settings: settings.settings))/\(group.agents.count)",
                                            "Showing \(group.displayedCount(settings: settings.settings))/\(group.agents.count)"))
@@ -218,7 +221,10 @@ private struct AgentProviderDetail: View {
                 }
             }
             if group.hasLiveStatus {
-                SettingsSection(title: L10n.text("会话与提醒", "Sessions & reminders"), theme: theme) {
+                SettingsSection(title: L10n.text("会话与提醒", "Sessions & reminders"),
+                                subtitle: !hasAccounts && group.agents.isEmpty
+                                    ? L10n.text("Hub 显示会话状态；暂无可读取的额度。", "The Hub shows session status; no quota is available.") : nil,
+                                theme: theme) {
                     AgentLiveStatusSettings(vendor: group.id, settings: settings)
                 }
             }

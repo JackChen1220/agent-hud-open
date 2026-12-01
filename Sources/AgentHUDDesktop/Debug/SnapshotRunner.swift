@@ -97,6 +97,15 @@ public enum SnapshotRunner {
                                                        waitingRequests: waiting, sessionEvents: sessionEvents),
              folder: folder, scheme: .dark)
 
+        let workBuddy = SourceStatus(id: "workbuddy", name: "WorkBuddy", detail: L10n.text("本地会话与用量", "Local sessions and usage"), state: .installed)
+        store.detectedSources = [workBuddy]
+        save("workbuddy-hub-idle", IslandScene(store: store, settings: settings, open: true, light: false), folder: folder, scheme: .dark)
+        for size in [SettingsWindowLayout.size, SettingsWindowLayout.minimum] {
+            save("workbuddy-settings-\(Int(size.width))", SettingsView(settings: settings, store: store, initialTab: .sources,
+                 sourceStatuses: DemoData.sources + [workBuddy], initialProviderID: "WorkBuddy").frame(width: size.width, height: size.height),
+                 folder: folder, scheme: .light)
+        }
+        store.detectedSources = []
         save("island-collapsed", IslandScene(store: store, settings: settings, open: false, light: false), folder: folder, scheme: .dark)
         for style in GlowStyle.allCases where style != .blur {
             settings.update { $0.glowStyle = style; $0.glowEffect = .breathe }

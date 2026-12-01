@@ -2,6 +2,12 @@
 
 Releases of Agent HUD Open. A version is a git tag `vX.Y.Z` or `vX.Y.Z-beta.N` on `main`; `CFBundleShortVersionString` in `scripts/build-app.sh` carries the three-part numeric version `X.Y.Z`. Each entry lists what changed for people using the application and, under **Host API**, what changed for applications that embed `AgentHUDCore` and `AgentHUDDesktop`. Dates are tag dates.
 
+## Local fork build 18 — 2026-12-01
+
+- Keep detected session-only clients such as WorkBuddy visible in the expanded Hub while live status is enabled, including an explicit idle state when no session ran in the last day. Opening a client alone is never reported as running.
+- Widen the Agents list from 152 pt to 208 pt, keep provider names on one line, and use a slim native overlay scroller without changing the system scroll-bar preference.
+- Host API: `UsageStore.detectedSources` accepts the host's local client inventory; existing hosts keep their current behavior until they supply it.
+
 ## Local fork build 17 — 2026-10-13
 
 - Install and validate the release build locally; preserve the previous application and data backup, and consolidate current project guidance and verification records.
